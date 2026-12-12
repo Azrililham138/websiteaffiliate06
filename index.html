@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>checkout.in — Toko Belanja Harian</title>
+    <link rel="icon" type="image/png" href="images/logo-checkoutin.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eef3fb;
+            --surface: #ffffff;
+            --surface-soft: #e1eaf8;
+            --ink: #0d1f5c;
+            --muted: #4b5d8a;
+            --border: #d4e0f4;
+            --brand-cobalt: #1d4ed8;
+            --brand-indigo: #16379c;
+            --brand-deep: #0d1f5c;
+            --accent: #ff7b1c;
+            --accent-hover: #e8660a;
+            --accent-soft: #fff2e6;
+            --amber: #ff9f1c;
+            --lime: #d9f99d;
+            --lime-ink: #2c470e;
+            --shopee: #ee4d2d;
+            --heart: #e11d48;
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* SPLASH SCREEN IKONIK (COBALT BLUE & AMBER BRAND PALETTE) */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 159, 28, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(217, 249, 157, 0.16) 0%, transparent 45%),
+                linear-gradient(135deg, #1d4ed8 0%, #16379c 52%, #0d1f5c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease;
+        }
+
+        #splash-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        .splash-glow {
+            position: absolute;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 166, 43, 0.28) 0%, rgba(255, 166, 43, 0) 70%);
+            pointer-events: none;
+        }
+
+        .splash-card {
+            position: relative;
+            background: rgba(11, 26, 78, 0.55);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 30px;
+            padding: 38px 46px;
+            box-shadow: 0 28px 70px -18px rgba(6, 15, 52, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            animation: splashEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes splashEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.94);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .splash-logo-svg {
+            width: min(420px, 84vw);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 20px rgba(6, 15, 52, 0.3));
+        }
+
+        .splash-progress {
+            width: 215px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .splash-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9f1c 0%, #d9f99d 100%);
+            border-radius: 999px;
+            animation: splashLoad 2.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes splashLoad {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* FLOATING HEADER */
+        .header-wrap {
+            position: sticky;
+            top: 12px;
+            z-index: 90;
+            max-width: 1340px;
+            margin: 12px auto 0;
+            padding: 0 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(29, 78, 216, 0.14);
+            border-radius: var(--radius-pill);
+            padding: 8px 14px 8px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 12px 30px -12px rgba(13, 31, 92, 0.12);
+        }
+
+        .logo {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            height: 46px;
+        }
+
+        .header-logo-img {
+            height: 44px;
+            width: auto;
+            max-width: 215px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-logo-fallback {
+            height: 42px;
+            width: auto;
+            display: none;
+        }
+
+        .header-logo-img.is-broken {
+            display: none;
+        }
+
+        .header-logo-img.is-broken+.header-logo-fallback {
+            display: block;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-pill);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--brand-cobalt);
+            background: var(--surface-soft);
+        }
+
+        .wish-nav-badge {
+            background: #ffe4e6;
+            color: var(--heart);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: var(--radius-pill);
+        }
+
+        .btn-admin-pill {
+            background: linear-gradient(135deg, var(--brand-cobalt) 0%, var(--brand-deep) 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px -6px rgba(29, 78, 216, 0.5);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-admin-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -6px rgba(29, 78, 216, 0.65);
+        }
+
+        @media (max-width: 760px) {
+            .nav-link.hide-mobile {
+                display: none;
+            }
+
+            header {
+                padding-left: 16px;
+            }
+
+            .header-logo-img {
+                height: 36px;
+                max-width: 165px;
+            }
+
+            .header-logo-fallback {
+                height: 34px;
+            }
+        }
+
+        /* BENTO HERO SECTION */
+        .hero-bento {
+            max-width: 1340px;
+            margin: 22px auto 0;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .hero-bento {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bento-main {
+            background: linear-gradient(145deg, #ffffff 65%, #f3f7ff 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 34px -20px rgba(13, 31, 92, 0.14);
+        }
+
+        .bento-main::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.1) 0%, rgba(29, 78, 216, 0) 70%);
+            pointer-events: none;
+        }
+
+        .bento-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            background: #e0ecff;
+            color: var(--brand-cobalt);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            margin-bottom: 18px;
+        }
+
+        .bento-tag::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .bento-main h1 {
+            font-size: clamp(28px, 3.6vw, 44px);
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            color: var(--brand-deep);
+            margin-bottom: 14px;
+        }
+
+        .bento-main h1 span {
+            color: var(--brand-cobalt);
+        }
+
+        .bento-main p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 56ch;
+            line-height: 1.6;
+        }
+
+        .hero-actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-top: 20px;
+            border-top: 1px solid var(--surface-soft);
+        }
+
+        .hero-btns {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-hero {
+            background: linear-gradient(135deg, #ff8c24 0%, #ff6514 100%);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 11px 22px;
+            border-radius: var(--radius-pill);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 18px -6px rgba(255, 101, 20, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-primary-hero:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px -6px rgba(255, 101, 20, 0.55);
+        }
+
+        .btn-secondary-hero {
+            background: #eef4ff;
+            color: var(--brand-cobalt);
+            border: 1px solid #c7d9fb;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-secondary-hero:hover {
+            border-color: var(--brand-cobalt);
+            background: #ffffff;
+        }
+
+        .style-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .style-chip {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--brand-indigo);
+            background: #eef4ff;
+            padding: 5px 11px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            border: none;
+            transition: background 0.18s ease;
+        }
+
+        .style-chip:hover {
+            background: #dbeafe;
+        }
+
+        .bento-side {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            gap: 16px;
+        }
+
+        .bento-dark-card {
+            background:
+                radial-gradient(circle at 88% 18%, rgba(255, 159, 28, 0.24) 0%, transparent 50%),
+                linear-gradient(135deg, #1d4ed8 0%, #16379c 55%, #0d1f5c 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 16px 34px -18px rgba(13, 31, 92, 0.45);
+        }
+
+        .bento-dark-card small {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        .bento-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .bento-stat-item strong {
+            display: block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--amber);
+            line-height: 1.1;
+        }
+
+        .bento-stat-item span {
+            font-size: 11px;
+            color: #dbeafe;
+        }
+
+        .search-box-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px -14px rgba(13, 31, 92, 0.15);
+        }
+
+        .search-box-card:focus-within {
+            border-color: var(--brand-cobalt);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .search-box-card input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ink);
+        }
+
+        /* FILTER & SORT BAR */
+        .control-bar {
+            max-width: 1340px;
+            margin: 24px auto 0;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .pill-btn:hover {
+            border-color: var(--brand-cobalt);
+            color: var(--brand-cobalt);
+            background: #f5f9ff;
+        }
+
+        .pill-btn.active {
+            background: linear-gradient(135deg, var(--brand-cobalt) 0%, var(--brand-deep) 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 14px -6px rgba(29, 78, 216, 0.5);
+        }
+
+        .pill-btn.wish-pill.active {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            box-shadow: 0 6px 14px -6px rgba(225, 29, 72, 0.45);
+        }
+
+        .control-right-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .sort-select:focus {
+            border-color: var(--brand-cobalt);
+        }
+
+        .count-badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brand-cobalt);
+            background: #dce8fc;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+        }
+
+        .pic-filter-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pic-filter-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-right: 4px;
+        }
+
+        .pic-chip-btn {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .pic-chip-btn:hover {
+            border-color: var(--brand-cobalt);
+            color: var(--brand-cobalt);
+        }
+
+        .pic-chip-btn.active {
+            background: #dbeafe;
+            border-color: var(--brand-cobalt);
+            color: var(--brand-deep);
+            font-weight: 700;
+        }
+
+        /* PRODUCT CATALOG GRID */
+        .catalog-section {
+            max-width: 1340px;
+            margin: 18px auto 80px;
+            padding: 0 20px;
+        }
+
+        .grid-catalog {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 1140px) {
+            .grid-catalog {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid-catalog {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(29, 78, 216, 0.45);
+            box-shadow: 0 18px 34px -16px rgba(13, 31, 92, 0.22);
+        }
+
+        .thumb-box {
+            position: relative;
+            aspect-ratio: 4 / 5;
+            background: #e4ecf9;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .product-card:hover .thumb-box img {
+            transform: scale(1.05);
+        }
+
+        .cat-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(13, 31, 92, 0.85);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .wish-card-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(13, 31, 92, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            color: var(--muted);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.16s ease, color 0.16s ease, background 0.16s ease;
+            z-index: 2;
+        }
+
+        .wish-card-btn:hover {
+            transform: scale(1.1);
+            color: var(--heart);
+        }
+
+        .wish-card-btn.liked {
+            color: var(--heart);
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+        .pic-sub-badge {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--brand-deep);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+        }
+
+        .card-info {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--surface-soft);
+        }
+
+        .card-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--brand-cobalt);
+        }
+
+        .card-price.muted {
+            color: #8898be;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .arrow-chip {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e6eefc;
+            color: var(--brand-cobalt);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .product-card:hover .arrow-chip {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        /* MODAL */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 23, 68, 0.68);
+            backdrop-filter: blur(6px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -15px rgba(8, 19, 58, 0.45);
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+        }
+
+        @media (max-width: 680px) {
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal-img-wrap {
+            background: #e4ecf9;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-body {
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .modal-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .modal-pic-badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            background: #dbeafe;
+            color: var(--brand-cobalt);
+            padding: 4px 11px;
+            border-radius: var(--radius-pill);
+        }
+
+        .modal-cat-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 4px 11px;
+            border-radius: var(--radius-pill);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--ink);
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--brand-deep);
+            margin-bottom: 8px;
+        }
+
+        .modal-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brand-cobalt);
+            margin-bottom: 14px;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--bg);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            white-space: pre-line;
+        }
+
+        .modal-note {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--brand-indigo);
+            background: #e0ecff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .modal-actions-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-shopee {
+            width: 100%;
+            background: var(--shopee);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-shopee:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .modal-secondary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-outline-action {
+            background: #f4f7fe;
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-radius: var(--radius-pill);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-outline-action:hover {
+            border-color: var(--brand-cobalt);
+            color: var(--brand-cobalt);
+            background: #ffffff;
+        }
+
+        .btn-outline-action.liked {
+            background: #fff1f2;
+            border-color: #fecdd3;
+            color: var(--heart);
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast-notif {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--brand-deep);
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 14px 30px -10px rgba(8, 19, 58, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1200;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .toast-notif.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ADMIN PANEL */
+        #admin-workspace {
+            display: none;
+            max-width: 1340px;
+            margin: 26px auto 80px;
+            padding: 0 20px;
+        }
+
+        .admin-header-card {
+            background: linear-gradient(135deg, #1d4ed8 0%, #16379c 55%, #0d1f5c 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 26px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .admin-header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+
+        .kpi-card small {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        .kpi-card .val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--brand-deep);
+            margin: 4px 0;
+        }
+
+        .pic-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .pic-summary-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 580px) {
+            .pic-summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .pic-stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .pic-stat-card:hover,
+        .pic-stat-card.active {
+            border-color: var(--brand-cobalt);
+            background: #f4f8ff;
+            box-shadow: 0 8px 18px -12px rgba(29, 78, 216, 0.35);
+        }
+
+        .pic-stat-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--brand-deep);
+            margin-bottom: 6px;
+        }
+
+        .pic-stat-line {
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2px;
+        }
+
+        .pic-stat-line strong {
+            color: var(--ink);
+        }
+
+        .pic-stat-omzet {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-cobalt);
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--surface-soft);
+        }
+
+        .admin-split {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .admin-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--surface-soft);
+        }
+
+        .panel-head h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--brand-deep);
+        }
+
+        .perf-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .perf-search-input {
+            flex: 1;
+            min-width: 180px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            background: var(--bg);
+            font-size: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .perf-search-input:focus {
+            border-color: var(--brand-cobalt);
+        }
+
+        .btn-soft {
+            background: var(--surface-soft);
+            border: none;
+            color: var(--brand-cobalt);
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-soft:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--surface-soft);
+        }
+
+        th {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .tx-note-sub {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            font-size: 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ink);
+        }
+
+        /* FOOTER */
+        footer {
+            background:
+                radial-gradient(circle at 12% 20%, rgba(255, 159, 28, 0.14) 0%, transparent 45%),
+                linear-gradient(135deg, #16379c 0%, #0d1f5c 65%, #081440 100%);
+            color: #ffffff;
+            border-radius: 28px 28px 0 0;
+            padding: 56px 24px 32px;
+        }
+
+        .footer-inner {
+            max-width: 1340px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.25fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 860px) {
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .footer-inner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-logo-wrap {
+            margin-bottom: 14px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .footer-logo-svg {
+            height: 44px;
+            width: auto;
+            display: block;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: #cbd5f5;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .footer-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-bottom: 14px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            font-size: 13px;
+            color: #e2e8f8;
+            margin-bottom: 9px;
+        }
+
+        .footer-links a {
+            color: #e2e8f8;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--amber);
+        }
+
+        .social-pill {
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            margin-right: 8px;
+            margin-top: 8px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .social-pill:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .footer-bottom {
+            max-width: 1340px;
+            margin: 36px auto 0;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+            color: #93c5fd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SPLASH SCREEN PEMBUKA -->
+    <div id="splash-screen">
+        <div class="splash-glow"></div>
+        <div class="splash-card">
+            <svg class="splash-logo-svg" viewBox="0 0 640 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+                aria-label="checkout.in">
+                <rect x="24" y="64" width="44" height="10" rx="5" fill="#93c5fd" />
+                <rect x="34" y="88" width="34" height="10" rx="5" fill="#93c5fd" />
+                <path
+                    d="M68 44H96L104 64H186C191 64 194 69 192 74L174 114C172 118 168 121 163 121H114L109 133H172V143H103C98 143 95 138 97 134L103 119L82 56H68V44Z"
+                    fill="#ffffff" />
+                <circle cx="116" cy="154" r="10" fill="#ffffff" />
+                <circle cx="163" cy="154" r="10" fill="#ffffff" />
+                <path d="M122 92L135 105L160 80" stroke="#ff9f1c" stroke-width="11" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                <path d="M150 47L163 26" stroke="#ff9f1c" stroke-width="8" stroke-linecap="round" />
+                <path d="M167 52L182 38" stroke="#ff9f1c" stroke-width="7" stroke-linecap="round" />
+                <text x="202" y="114" fill="#ffffff"
+                    font-family="'Plus Jakarta Sans', 'Space Grotesk', Arial, sans-serif" font-size="66"
+                    font-weight="800" letter-spacing="-2.5">checkout<tspan fill="#ff9f1c">.in</tspan></text>
+                <path d="M214 134C295 123 435 123 534 131C440 130 302 132 214 134Z" fill="#ff9f1c" />
+                <path d="M214 134C312 125 445 125 534 131C435 133 300 135 214 134Z" fill="#ff9f1c" />
+                <path d="M524 128L556 154L542 158L550 172L541 176L533 162L523 170L524 128Z" fill="#d9f99d" />
+                <path d="M558 124L568 114" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+                <path d="M565 134L578 130" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+                <path d="M549 117L553 105" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+            </svg>
+            <div class="splash-progress">
+                <div class="splash-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-wrap">
+        <header>
+            <a href="#" class="logo" onclick="switchView('store')" aria-label="checkout.in">
+                <img src="images/logo-checkoutin.png" alt="checkout.in" class="header-logo-img"
+                    onerror="this.classList.add('is-broken')">
+                <svg class="header-logo-fallback" viewBox="0 0 640 185" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <rect x="24" y="64" width="44" height="10" rx="5" fill="#183f8c" />
+                    <rect x="34" y="88" width="34" height="10" rx="5" fill="#183f8c" />
+                    <path
+                        d="M68 44H96L104 64H186C191 64 194 69 192 74L174 114C172 118 168 121 163 121H114L109 133H172V143H103C98 143 95 138 97 134L103 119L82 56H68V44Z"
+                        fill="#183f8c" />
+                    <circle cx="116" cy="154" r="10" fill="#183f8c" />
+                    <circle cx="163" cy="154" r="10" fill="#183f8c" />
+                    <path d="M122 92L135 105L160 80" stroke="#ffffff" stroke-width="11" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M150 47L163 26" stroke="#f39200" stroke-width="8" stroke-linecap="round" />
+                    <path d="M167 52L182 38" stroke="#f39200" stroke-width="7" stroke-linecap="round" />
+                    <text x="202" y="114" fill="#183f8c"
+                        font-family="'Plus Jakarta Sans', 'Space Grotesk', Arial, sans-serif" font-size="66"
+                        font-weight="800" letter-spacing="-2.5">checkout<tspan fill="#f39200">.in</tspan></text>
+                    <path d="M214 134C295 123 435 123 534 131C440 130 302 132 214 134Z" fill="#f39200" />
+                    <path d="M214 134C312 125 445 125 534 131C435 133 300 135 214 134Z" fill="#f39200" />
+                    <path d="M524 128L556 154L542 158L550 172L541 176L533 162L523 170L524 128Z" fill="#183f8c" />
+                    <path d="M558 124L568 114" stroke="#f39200" stroke-width="6" stroke-linecap="round" />
+                    <path d="M565 134L578 130" stroke="#f39200" stroke-width="6" stroke-linecap="round" />
+                    <path d="M549 117L553 105" stroke="#f39200" stroke-width="6" stroke-linecap="round" />
+                </svg>
+            </a>
+            <nav class="nav-menu">
+                <a href="#etalase" class="nav-link hide-mobile" onclick="switchView('store')">Katalog</a>
+                <a href="#etalase" class="nav-link" onclick="openWishlistFilter(event)">
+                    <span>♥ Favorit</span>
+                    <span class="wish-nav-badge" id="nav-wish-count">0</span>
+                </a>
+                <a href="#tentang-kami" class="nav-link hide-mobile" onclick="switchView('store')">Tentang Kami</a>
+                <button class="btn-admin-pill" onclick="openAdminGate()">Panel Admin</button>
+            </nav>
+        </header>
+    </div>
+
+    <main id="store-view">
+        <section class="hero-bento">
+            <div class="bento-main">
+                <div>
+                    <span class="bento-tag">Koleksi Harian • Ready Checkout Shopee</span>
+                    <h1>Tampil rapi tiap hari, <span>pilihan terbaik</span> buat gaya kamu.</h1>
+                    <p>Temukan outfit, skincare, makeup, haircare, snack, dan aksesoris harian dengan harga
+                        bersahabat—cek detailnya lalu lanjut checkout aman di toko resmi Shopee.</p>
+                </div>
+
+                <div class="hero-actions-row">
+                    <div class="hero-btns">
+                        <a href="#etalase" class="btn-primary-hero">Belanja Sekarang ↓</a>
+                        <button class="btn-secondary-hero" id="hero-ready-btn" onclick="resetAllFilters()">Produk Ready
+                            (29)</button>
+                    </div>
+                    <div class="style-chips">
+                        <button class="style-chip" onclick="quickCategoryFilter('Fashion & Tas')">#DailyLook</button>
+                        <button class="style-chip"
+                            onclick="quickCategoryFilter('Makeup & Skincare')">#BeautyPick</button>
+                        <button class="style-chip"
+                            onclick="quickCategoryFilter('Aksesoris & Snack')">#CustomGift</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento-side">
+                <div class="bento-dark-card">
+                    <div>
+                        <small>Katalog Belanja Harian</small>
+                        <p style="font-size: 14px; color: #e2e8f8; margin-top: 8px;">Pilihan item fashion, kecantikan,
+                            perawatan rambut, camilan, dan aksesoris untuk melengkapi aktivitas kamu setiap hari.</p>
+                    </div>
+                    <div class="bento-stats-grid">
+                        <div class="bento-stat-item">
+                            <strong id="hero-ready-count">29</strong>
+                            <span>Siap Checkout</span>
+                        </div>
+                        <div class="bento-stat-item">
+                            <strong id="hero-total-count">29</strong>
+                            <span>Total Produk</span>
+                        </div>
+                        <div class="bento-stat-item">
+                            <strong>4</strong>
+                            <span>Kategori Pilihan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-box-card">
+                    <span style="font-size: 16px;">🔍</span>
+                    <input type="text" id="search-input" placeholder="Cari cushion, liptint, tripod, kentang mustofa..."
+                        oninput="handleSearch()">
+                </div>
+            </div>
+        </section>
+
+        <section class="control-bar" id="etalase">
+            <div class="control-top-row">
+                <div class="filter-pills">
+                    <button class="pill-btn active" id="tab-all" onclick="applyCategory('all', this)">Semua
+                        (29)</button>
+                    <button class="pill-btn" onclick="applyCategory('Fashion & Tas', this)">Fashion & Tas (14)</button>
+                    <button class="pill-btn" onclick="applyCategory('Makeup & Skincare', this)">Makeup & Skincare
+                        (9)</button>
+                    <button class="pill-btn" onclick="applyCategory('Haircare', this)">Haircare (1)</button>
+                    <button class="pill-btn" onclick="applyCategory('Aksesoris & Snack', this)">Aksesoris & Snack
+                        (5)</button>
+                    <button class="pill-btn wish-pill" id="tab-wishlist" onclick="applyCategory('wishlist', this)">♥
+                        Favorit (0)</button>
+                </div>
+
+                <div class="control-right-tools">
+                    <select class="sort-select" id="sort-select" onchange="handleSort()" aria-label="Urutkan produk">
+                        <option value="default">Urutkan: Terbaru</option>
+                        <option value="popular">Terpopuler (Klik)</option>
+                        <option value="price-asc">Harga: Terendah</option>
+                        <option value="price-desc">Harga: Tertinggi</option>
+                    </select>
+                    <div class="count-badge" id="slot-summary">29 / 29 Item</div>
+                </div>
+            </div>
+
+            <div class="pic-filter-row">
+                <span class="pic-filter-label">Filter PIC Tim:</span>
+                <button class="pic-chip-btn active" onclick="applyPic('all', this)">Semua PIC</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 1 (Azril)', this)">Azril</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 2 (Naila)', this)">Naila</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 3 (Haikal)', this)">Haikal</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 4 (Saskia)', this)">Saskia</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 5 (Shelfia)', this)">Shelfia</button>
+                <button class="pic-chip-btn" onclick="applyPic('Anggota 6 (Rafly)', this)">Rafly</button>
+            </div>
+        </section>
+
+        <section class="catalog-section">
+            <div class="grid-catalog" id="grid-catalog"></div>
+        </section>
+    </main>
+
+    <!-- ADMIN WORKSPACE -->
+    <section id="admin-workspace">
+        <div class="admin-header-card">
+            <div>
+                <span style="font-size: 11px; letter-spacing: 0.1em; color: var(--amber); font-weight: 700;">DASHBOARD
+                    TOKO & TIM</span>
+                <h2 style="font-size: 24px; margin-top: 4px; font-weight: 800;">Analitik Klik & Rekap Omzet checkout.in
+                </h2>
+            </div>
+            <div class="admin-header-actions">
+                <button class="pill-btn" onclick="copyReportSummary()">Salin Ringkasan</button>
+                <button class="pill-btn" onclick="exportAdminCsv()">Unduh CSV</button>
+                <button class="pill-btn" onclick="switchView('store')">← Kembali ke Toko</button>
+                <button class="btn-admin-pill" style="background: var(--accent);"
+                    onclick="logoutAdmin()">Keluar</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <small>Produk Aktif</small>
+                <div class="val" id="kpi-active">29</div>
+                <span style="font-size:12px; color:var(--muted);" id="kpi-total-sub">dari 29 produk katalog</span>
+            </div>
+            <div class="kpi-card">
+                <small>Klik ke Shopee</small>
+                <div class="val" id="kpi-clicks">0</div>
+                <span style="font-size:12px; color:var(--muted);">tercatat otomatis</span>
+            </div>
+            <div class="kpi-card">
+                <small>Total Order</small>
+                <div class="val" id="kpi-tx">0</div>
+                <span style="font-size:12px; color:var(--muted);">transaksi masuk</span>
+            </div>
+            <div class="kpi-card">
+                <small>Total Omzet Toko</small>
+                <div class="val" id="kpi-omzet" style="color: var(--brand-cobalt);">Rp 0</div>
+                <span style="font-size:12px; color:var(--muted);">akumulasi penjualan</span>
+            </div>
+        </div>
+
+        <div class="pic-summary-grid" id="pic-summary-grid"></div>
+
+        <div class="admin-split">
+            <div class="panel-box">
+                <div class="panel-head">
+                    <h3>Performa Klik & Terjual per Produk</h3>
+                    <button class="btn-soft" onclick="resetClicks()">Reset Klik</button>
+                </div>
+                <div class="perf-toolbar">
+                    <input type="text" class="perf-search-input" id="admin-perf-search"
+                        placeholder="Cari nama produk di tabel performa..." oninput="refreshAdmin()">
+                    <select class="sort-select" id="admin-perf-sort" onchange="refreshAdmin()"
+                        aria-label="Urutkan tabel performa">
+                        <option value="clicks-desc">Klik Tertinggi</option>
+                        <option value="sold-desc">Terjual Tertinggi</option>
+                        <option value="default">Urutan Katalog</option>
+                    </select>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>PIC</th>
+                                <th>Klik</th>
+                                <th>Terjual</th>
+                            </tr>
+                        </thead>
+                        <tbody id="perf-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel-box" style="margin-bottom: 18px;">
+                    <div class="panel-head">
+                        <h3>Catat Transaksi Baru</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih Produk</label>
+                        <select id="select-prod"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah (Qty)</label>
+                        <input type="number" id="input-qty" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Catatan / ID Pesanan Shopee (Opsional)</label>
+                        <input type="text" id="input-note" placeholder="Contoh: Order #261205A atau COD">
+                    </div>
+                    <button class="btn-shopee" style="background: var(--brand-cobalt);"
+                        onclick="addTransaction()">Simpan Transaksi</button>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-head">
+                        <h3>Riwayat Pembelian</h3>
+                        <button class="btn-soft" onclick="resetTransactions()">Reset Riwayat</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Item</th>
+                                    <th>Total</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tx-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL DETAIL PRODUK -->
+    <div class="modal-backdrop" id="detail-modal">
+        <div class="modal-card">
+            <div class="modal-grid">
+                <div class="modal-img-wrap" id="m-photo"></div>
+                <div class="modal-body">
+                    <div>
+                        <div class="modal-head">
+                            <div class="modal-badges">
+                                <span class="modal-cat-badge" id="m-cat">Kategori</span>
+                                <span class="modal-pic-badge" id="m-pic">Anggota 1</span>
+                            </div>
+                            <button class="modal-close" onclick="closeModal('detail-modal')">&times;</button>
+                        </div>
+                        <h3 class="modal-title" id="m-title">Judul Produk</h3>
+                        <div class="modal-price" id="m-price">Rp 0</div>
+                        <div class="modal-desc" id="m-desc"></div>
+                    </div>
+                    <div>
+                        <div class="modal-note" id="m-cta"></div>
+                        <div class="modal-actions-stack">
+                            <button class="btn-shopee" id="m-btn">Lanjut Checkout di Shopee →</button>
+                            <div class="modal-secondary-actions">
+                                <button class="btn-outline-action" id="m-wish-btn">♡ Simpan Favorit</button>
+                                <button class="btn-outline-action" id="m-share-btn">↗ Bagikan Produk</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN -->
+    <div class="modal-backdrop" id="login-modal">
+        <div class="modal-card" style="max-width: 400px;">
+            <div class="modal-body">
+                <div class="modal-head">
+                    <strong style="font-size: 18px; font-weight: 800; color: var(--brand-deep);">Akses Panel
+                        Admin</strong>
+                    <button class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+                </div>
+                <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">Khusus admin & mentor untuk
+                    memantau statistik klik dan rekap omzet toko.</p>
+                <div class="form-group">
+                    <label>Password (default: <code>kelompok6</code>)</label>
+                    <input type="password" id="pass-field" placeholder="Masukkan password...">
+                </div>
+                <button class="btn-shopee" style="background: var(--brand-cobalt);" onclick="checkLogin()">Masuk
+                    Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div class="toast-notif" id="toast-notif">Tautan produk berhasil disalin!</div>
+
+    <!-- FOOTER -->
+    <footer id="tentang-kami">
+        <div class="footer-inner">
+            <div>
+                <div class="footer-logo-wrap">
+                    <svg class="footer-logo-svg" viewBox="0 0 640 185" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        role="img" aria-label="checkout.in">
+                        <rect x="24" y="64" width="44" height="10" rx="5" fill="#93c5fd" />
+                        <rect x="34" y="88" width="34" height="10" rx="5" fill="#93c5fd" />
+                        <path
+                            d="M68 44H96L104 64H186C191 64 194 69 192 74L174 114C172 118 168 121 163 121H114L109 133H172V143H103C98 143 95 138 97 134L103 119L82 56H68V44Z"
+                            fill="#ffffff" />
+                        <circle cx="116" cy="154" r="10" fill="#ffffff" />
+                        <circle cx="163" cy="154" r="10" fill="#ffffff" />
+                        <path d="M122 92L135 105L160 80" stroke="#ff9f1c" stroke-width="11" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M150 47L163 26" stroke="#ff9f1c" stroke-width="8" stroke-linecap="round" />
+                        <path d="M167 52L182 38" stroke="#ff9f1c" stroke-width="7" stroke-linecap="round" />
+                        <text x="202" y="114" fill="#ffffff"
+                            font-family="'Plus Jakarta Sans', 'Space Grotesk', Arial, sans-serif" font-size="66"
+                            font-weight="800" letter-spacing="-2.5">checkout<tspan fill="#ff9f1c">.in</tspan></text>
+                        <path d="M214 134C295 123 435 123 534 131C440 130 302 132 214 134Z" fill="#ff9f1c" />
+                        <path d="M214 134C312 125 445 125 534 131C435 133 300 135 214 134Z" fill="#ff9f1c" />
+                        <path d="M524 128L556 154L542 158L550 172L541 176L533 162L523 170L524 128Z" fill="#d9f99d" />
+                        <path d="M558 124L568 114" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+                        <path d="M565 134L578 130" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+                        <path d="M549 117L553 105" stroke="#ff9f1c" stroke-width="6" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <p class="footer-text">
+                    Toko fashion, kecantikan, perawatan rambut, camilan, dan aksesoris harian
+                    <strong>checkout.in</strong> dengan proses checkout aman langsung ke Shopee.
+                </p>
+                <span style="font-size: 12px; color: var(--lime);">● Layanan CS Aktif (08.00 – 22.00 WIB)</span>
+            </div>
+
+            <div>
+                <div class="footer-title">Navigasi</div>
+                <ul class="footer-links">
+                    <li><a href="#etalase" onclick="switchView('store')">Katalog Produk</a></li>
+                    <li><a href="#etalase" onclick="openWishlistFilter(event)">Produk Favorit Saya</a></li>
+                    <li><a href="#tentang-kami">Tentang checkout.in</a></li>
+                    <li><a href="#" onclick="openAdminGate()">Login Admin & Mentor</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <div class="footer-title">Kontak Admin</div>
+                <ul class="footer-links">
+                    <li>WhatsApp Admin:<br><a href="https://wa.me/6285778690178" target="_blank"
+                            rel="noopener noreferrer">0857-7869-0178</a></li>
+                    <li>Email:<br><a href="mailto:cekoutin06@gmail.com">cekoutin06@gmail.com</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <div class="footer-title">Ikuti Kami</div>
+                <p style="font-size: 12px; color: #cbd5f5;">Update katalog & promo terbaru:</p>
+                <a href="https://www.instagram.com/cekoutin06?dmpr=MW5jcTBucnZrZTZ2Zw==" target="_blank"
+                    rel="noopener noreferrer" class="social-pill">Instagram @cekoutin06</a>
+                <a href="https://m.youtube.com/@cekoutin?ra=m" target="_blank" rel="noopener noreferrer"
+                    class="social-pill">YouTube</a>
+                <a href="https://shopee.co.id/shop/1017082197" target="_blank" rel="noopener noreferrer"
+                    class="social-pill">Toko Shopee</a>
+                <a href="https://www.tiktok.com/@cekoutin28?_r=1&_t=ZS-9C9e7tpGb7o" target="_blank"
+                    rel="noopener noreferrer" class="social-pill">TikTok</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 checkout.in — All Rights Reserved.</span>
+            <span>Checkout Aman via Shopee</span>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener("load", () => {
+            const splash = document.getElementById("splash-screen");
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add("hide");
+                    setTimeout(() => splash.remove(), 650);
+                }, 2850);
+            }
+        });
+
+        const products = [
+            // ANGGOTA 1 (AZRIL) — SLOT #1 - #5
+            {
+                id: 1,
+                category: "Fashion & Tas",
+                member: "Anggota 1 (Azril)",
+                name: "No Void Minds FORMLOCK Oversized T-Shirt | Core (Monochrome Series)",
+                price: 71600,
+                image: "images/produk1.png",
+                link: "https://s.shopee.co.id/5LCtoI97Ry",
+                ready: true,
+                desc: "Kaos oversized potongan tegas anti buncit yang nyaman dipakai harian.\n• Bahan jatuh & tidak mudah kusut\n• Pilihan warna netral monochrome serbaguna\n• Cocok untuk kasual maupun layering",
+                cta: "Stok varian terbatas — cek pilihan warna di Shopee sekarang."
+            },
+            {
+                id: 2,
+                category: "Fashion & Tas",
+                member: "Anggota 1 (Azril)",
+                name: "KOUYOO Korean Vintage Cardigan Stripe — Cardigan Rajut Wanita (Classic Edition)",
+                price: 127999,
+                image: "images/produk2.png",
+                link: "https://s.shopee.co.id/80Df1Ed1JV",
+                ready: true,
+                desc: "Cardigan rajut motif garis bernuansa vintage dengan kancing depan.\n• Rajutan halus dan nyaman di kulit\n• Tersedia 9 opsi warna\n• Mudah dipadukan dengan rok atau celana panjang",
+                cta: "Pilih warna favoritmu sebelum kehabisan stok di Shopee."
+            },
+            {
+                id: 3,
+                category: "Fashion & Tas",
+                member: "Anggota 1 (Azril)",
+                name: "Celana Jeans Baggy Loose Pants Gombrong Wanita — Highwaist Korean Style",
+                price: 85059,
+                image: "images/produk3.png",
+                link: "https://s.shopee.co.id/LoDn9U3HP",
+                ready: true,
+                desc: "Celana jeans potongan longgar highwaist untuk tampilan santai rapi.\n• Potongan loose fit leluasa bergerak\n• Model pinggang tinggi (highwaist)\n• Pas untuk kuliah, jalan santai, atau outfit harian",
+                cta: "Cek detail ukuran dan warna langsung di halaman Shopee."
+            },
+            {
+                id: 4,
+                category: "Fashion & Tas",
+                member: "Anggota 1 (Azril)",
+                name: "Titik - Sandal Slide Slip On Pria Casual Empuk Anti Slip (Daily Edition)",
+                price: 48400,
+                image: "images/produk4.png",
+                link: "https://s.shopee.co.id/8AX5B01A6N",
+                ready: true,
+                desc: "Sandal slip-on simpel dengan bantalan empuk dan sol anti-slip.\n• Ringan untuk pemakaian sehari-hari\n• Sol bertekstur anti licin\n• Desain kasual bersih",
+                cta: "Klik tombol di bawah untuk checkout sandal ini di Shopee."
+            },
+            {
+                id: 5,
+                category: "Fashion & Tas",
+                member: "Anggota 1 (Azril)",
+                name: "NZL - Size 27 - 38 Celana Cargo Panjang Pria Slimfit",
+                price: 50350,
+                image: "images/produk5.png",
+                link: "https://s.shopee.co.id/4B0wMchJfx",
+                ready: true,
+                desc: "Celana cargo panjang pria berpotongan slimfit dengan saku samping.\n• Rentang ukuran lengkap size 27–38\n• Saku cargo fungsional\n• Nyaman dipakai beraktivitas",
+                cta: "Tentukan ukuranmu dan lanjutkan pesanan via Shopee."
+            },
+
+            // ANGGOTA 2 (NAILA) — SLOT #6 - #10
+            {
+                id: 6,
+                category: "Makeup & Skincare",
+                member: "Anggota 2 (Naila)",
+                name: "Haute Series O.TWO.O 2 Colors Blush Stick Silky Soft Lip & Cheek Makeup",
+                price: 58000,
+                image: "images/produk6.png",
+                link: "https://s.shopee.co.id/AUuze7f3Zn",
+                ready: true,
+                desc: "Blush stick 2 warna dengan tekstur silky soft untuk pipi dan bibir.\n• Formula two-color blending untuk hasil merona natural\n• Praktis dibawa & mudah di-blend\n• Bisa dipakai sebagai perona pipi maupun lip tint",
+                cta: "Cek shade dan promo lengkapnya di Shopee sekarang."
+            },
+            {
+                id: 7,
+                category: "Fashion & Tas",
+                member: "Anggota 2 (Naila)",
+                name: "Jaket Olahraga Anti UV Wanita & Pria Lengan Panjang Hoodie (UPF50+)",
+                price: 53220,
+                image: "images/produk7.png",
+                link: "https://s.shopee.co.id/1BNRbgZ7i",
+                ready: true,
+                desc: "Jaket hoodie lengan panjang dengan perlindungan UPF50+ untuk aktivitas luar ruang.\n• Dilengkapi fitur thumb holes & saku dalam\n• Bahan ringan dan nyaman dipakai olahraga atau harian\n• Desain unisex wanita & pria",
+                cta: "Pilih warna dan ukuran favoritmu di Shopee."
+            },
+            {
+                id: 8,
+                category: "Makeup & Skincare",
+                member: "Anggota 2 (Naila)",
+                name: "Hanasui Next Level Liplast Cream",
+                price: 29000,
+                image: "images/produk8.png",
+                link: "https://s.shopee.co.id/6fiCceaz7i",
+                ready: true,
+                desc: "Lip cream matte dengan teknologi Color Lock+ dan pilihan banyak shade.\n• Tahan lama hingga 16 jam dengan hasil transferproof\n• Tekstur nyaman tanpa rasa lengket atau pecah\n• Tersedia berbagai pilihan warna dari nude hingga bold",
+                cta: "Temukan shade yang paling cocok denganmu di Shopee."
+            },
+            {
+                id: 9,
+                category: "Makeup & Skincare",
+                member: "Anggota 2 (Naila)",
+                name: "Hanasui Perfect Cheek Blush & Go Powder — Natural Radiant Finish (Peach & Pink)",
+                price: 38500,
+                image: "images/produk9.png",
+                link: "https://s.shopee.co.id/70L30hAFwS",
+                ready: true,
+                desc: "Blush on powder dengan aplikator puff praktis untuk tampilan pipi segar alami.\n• Hasil akhir natural radiant finish hingga 12 jam\n• Mengandung antioksidan untuk membantu menjaga kelembapan & kecerahan\n• Tersedia 4 pilihan warna untuk berbagai warna kulit",
+                cta: "Tap sekali untuk tampilan segar — cek stoknya di Shopee."
+            },
+            {
+                id: 10,
+                category: "Makeup & Skincare",
+                member: "Anggota 2 (Naila)",
+                name: "Hanasui Next Level Butter Balm — Color Tinted Lip Balm Lightweight",
+                price: 34700,
+                image: "images/produk10.png",
+                link: "https://s.shopee.co.id/3g4b1wtCOv",
+                ready: true,
+                desc: "Color tinted lip balm bertekstur ringan yang melembapkan dan memberi kilau sehat.\n• Memberikan efek glossy natural dalam satu swipe\n• Membantu melembapkan serta mencerahkan tampilan bibir\n• Nyaman dipakai seharian tanpa terasa berat",
+                cta: "Cek pilihan shade butter balm ini langsung di Shopee."
+            },
+
+            // ANGGOTA 3 (HAIKAL) — SLOT #11 - #15
+            {
+                id: 11,
+                category: "Fashion & Tas",
+                member: "Anggota 3 (Haikal)",
+                name: "SQ SQUAD ID Celana Cargo Panjang Pria Kargo Pants Premium Original",
+                price: 88740,
+                image: "images/produk11.png",
+                link: "https://s.shopee.co.id/W7e0Q4DaY",
+                ready: true,
+                desc: "Celana cargo panjang pria dengan potongan rapi dan saku samping fungsional.\n• Desain kasual maskulin untuk aktivitas harian maupun nongkrong\n• Dilengkapi kantong kargo di sisi paha\n• Mudah dipadukan dengan kaos polos dan sneakers",
+                cta: "Cek ukuran dan pilihan warna celana kargo ini di Shopee."
+            },
+            {
+                id: 12,
+                category: "Fashion & Tas",
+                member: "Anggota 3 (Haikal)",
+                name: "No Void Minds FORMLOCK Oversized T-Shirt | Core (Streetwear Edition)",
+                price: 71600,
+                image: "images/produk12.png",
+                link: "https://s.shopee.co.id/4fxD13Ewqm",
+                ready: true,
+                desc: "Kaos oversized dengan struktur potongan tegas anti buncit dan anti kusut.\n• Tersedia banyak pilihan warna netral hingga earth tone\n• Potongan bahu drop-shoulder yang modern\n• Nyaman untuk gaya streetwear maupun harian",
+                cta: "Pilih warna dan size favoritmu langsung di Shopee."
+            },
+            {
+                id: 13,
+                category: "Haircare",
+                member: "Anggota 3 (Haikal)",
+                name: "KEMAIU Energizing Hair Tonic Anti Rontok & Penumbuh Rambut Original 60ml",
+                price: 39000,
+                image: "images/produk13.png",
+                link: "https://s.shopee.co.id/5AtOs5zB79",
+                ready: true,
+                desc: "Hair tonic perawatan kulit kepala untuk membantu mengurangi rontok dan menutrisi pertumbuhan rambut.\n• Diperkaya kandungan niacinamide dan ekstrak perawatan rambut\n• Kemasan spray praktis 60 ml untuk pemakaian rutin\n• Membantu menjaga kesegaran kulit kepala",
+                cta: "Cek detail produk dan promo hair tonic ini di Shopee."
+            },
+            {
+                id: 14,
+                category: "Aksesoris & Snack",
+                member: "Anggota 3 (Haikal)",
+                name: "Gantungan Kunci Custom Nama Huruf 3D Fidget Keyboard Pastel Keychain",
+                price: 15500,
+                image: "images/produk14.png",
+                link: "https://s.shopee.co.id/9zygGTVbbl",
+                ready: true,
+                desc: "Gantungan kunci custom nama berbentuk tombol keycap 3D dengan warna pastel.\n• Bisa custom huruf/nama sesuai keinginan\n• Sensasi klik tombol yang seru untuk fidgeting\n• Cocok untuk gantungan tas, kunci motor, atau kado",
+                cta: "Pesan custom namamu dan cek detailnya di Shopee."
+            },
+            {
+                id: 15,
+                category: "Aksesoris & Snack",
+                member: "Anggota 3 (Haikal)",
+                name: "PIKATO Gantungan Kunci FREE Custom Nama Keychain Acrylic UV Print",
+                price: 8900,
+                image: "images/produk15.png",
+                link: "https://s.shopee.co.id/2LZF8dS00n",
+                ready: true,
+                desc: "Gantungan kunci akrilik custom nama dengan cetakan UV print warna cerah.\n• Free custom nama untuk identitas barang pribadi\n• Desain potong mengikuti bentuk tulisan yang unik\n• Pas untuk tas sekolah, kuliah, atau hadiah teman",
+                cta: "Tulis nama custom kamu dan checkout di Shopee sekarang."
+            },
+
+            // ANGGOTA 4 (SASKIA) — SLOT #16 - #20
+            {
+                id: 16,
+                category: "Makeup & Skincare",
+                member: "Anggota 4 (Saskia)",
+                name: "Raecca Glow Up Tint — Liptint Waterproof Daily Use Tahan 16 Jam",
+                price: 69000,
+                image: "images/produk16.png",
+                link: "https://s.shopee.co.id/W7kCdqMgq",
+                ready: true,
+                desc: "Super long stain lip tint waterproof yang ringan untuk sekolah maupun aktivitas harian.\n• Tersedia 11 pilihan shade pigmented\n• Formula hydrating yang tetap lembap di bibir\n• Stain tahan lama hingga 16 jam",
+                cta: "Pilih shade favoritmu dari 11 warna yang tersedia di Shopee."
+            },
+            {
+                id: 17,
+                category: "Makeup & Skincare",
+                member: "Anggota 4 (Saskia)",
+                name: "Hanasui Perfect Cheek Blush & Go Powder — Natural Radiant Finish (Coral & Rose)",
+                price: 38500,
+                image: "images/produk17.png",
+                link: "https://s.shopee.co.id/3g4b2CmfPO",
+                ready: true,
+                desc: "Blush on powder dengan puff aplikator praktis untuk pipi merona segar alami.\n• Tersedia 4 varian warna untuk berbagai skin tone\n• Natural radiant finish tahan hingga 12 jam\n• Mengandung antioksidan untuk membantu mencerahkan",
+                cta: "Tap sekali untuk tampilan segar alami — cek di Shopee sekarang."
+            },
+            {
+                id: 18,
+                category: "Fashion & Tas",
+                member: "Anggota 4 (Saskia)",
+                name: "HALFMOON Tas Selempang Wanita & Unisex Anti Air (Pastel & Neutral Series)",
+                price: 28900,
+                image: "images/produk18.png",
+                link: "https://s.shopee.co.id/3B8PGgQWhA",
+                ready: true,
+                desc: "Tas selempang model halfmoon unisex berbahan anti air yang ringan dan muat banyak.\n• Banyak pilihan warna netral dan pastel\n• Tali bahu adjustable nyaman dipakai kuliah atau jalan\n• Bahan tahan percikan air & mudah dibersihkan",
+                cta: "Pilih warna favoritmu dan cek promo harganya di Shopee."
+            },
+            {
+                id: 19,
+                category: "Makeup & Skincare",
+                member: "Anggota 4 (Saskia)",
+                name: "OMG OH MY GLAM Ultimatte Power Cushion MATTE 11g — No Oxidation",
+                price: 73000,
+                image: "images/produk19.png",
+                link: "https://s.shopee.co.id/50a34RITby",
+                ready: true,
+                desc: "Cushion hasil akhir auto-matte dengan coverage tinggi namun tetap ringan di wajah.\n• Tahan hingga 12 jam tanpa geser dan tanpa oksidasi\n• Formula acne-friendly nyaman untuk pemakaian harian\n• Praktis dibawa untuk touch-up kapan saja",
+                cta: "Cek shade yang sesuai tone kulitmu di Shopee sekarang."
+            },
+            {
+                id: 20,
+                category: "Makeup & Skincare",
+                member: "Anggota 4 (Saskia)",
+                name: "OMG OH MY GLAM Colorlast Lip Vinyl 2.5g — Transferproof Gloss (Shade 06 & 09)",
+                price: 37000,
+                image: "images/produk20.png",
+                link: "https://s.shopee.co.id/7KxxrF9BBM",
+                ready: true,
+                desc: "Lip vinyl dengan kilau glossy transferproof dan warna intens yang meninggalkan stain tahan lama.\n• Hadir dengan pilihan shade terbaru termasuk 06 Trendsetter & 09 Savage Red\n• Hasil akhir kilau sehat tanpa terasa lengket\n• Pigmented dalam sekali oles",
+                cta: "Cobain shade barunya sekarang langsung di halaman Shopee."
+            },
+
+            // ANGGOTA 5 (SHELFIA) — SLOT #21 - #25
+            {
+                id: 21,
+                category: "Fashion & Tas",
+                member: "Anggota 5 (Shelfia)",
+                name: "Celana Jeans Baggy Loose Pants Wanita — OOTD Korean Style (Light & Dark Wash)",
+                price: 85059,
+                image: "images/produk21.png",
+                link: "https://s.shopee.co.id/6fiHKkNaEg",
+                ready: true,
+                desc: "Celana jeans baggy loose pants model highwaist untuk gaya OOTD harian.\n• Potongan longgar nyaman bergerak\n• Cocok dipadukan dengan atasan kasual atau kemeja\n• Pas untuk kuliah maupun hangout",
+                cta: "Cek pilihan ukuran dan harga promo di Shopee sekarang."
+            },
+            {
+                id: 22,
+                category: "Aksesoris & Snack",
+                member: "Anggota 5 (Shelfia)",
+                name: "GOOJODOQ Tongsis Tripod HP 188cm Bluetooth Remote & Lampu Fill Light",
+                price: 149000,
+                image: "images/produk22.png",
+                link: "https://s.shopee.co.id/2BFs0ixZF3",
+                ready: true,
+                desc: "Tongsis sekaligus tripod HP dengan jangkauan hingga 188 cm dan remote Bluetooth.\n• Dilengkapi lampu fill light & desain lipat portable\n• Cocok untuk selfie, konten video, atau live streaming\n• Praktis dibawa bepergian",
+                cta: "Cek paket dan harga terbarunya langsung di Shopee."
+            },
+            {
+                id: 23,
+                category: "Fashion & Tas",
+                member: "Anggota 5 (Shelfia)",
+                name: "KOUYOO Korean Vintage Cardigan Stripe — Cardigan Rajut Wanita (Promo Edition)",
+                price: 110000,
+                image: "images/produk23.png",
+                link: "https://s.shopee.co.id/4fxD39bIb5",
+                ready: true,
+                desc: "Cardigan rajut motif garis gaya Korea dengan nuansa vintage.\n• Tersedia 9 pilihan warna\n• Rajutan nyaman dipakai harian\n• Mudah di-mix and match dengan celana atau rok",
+                cta: "Pilih warna favoritmu dan cek harganya di Shopee."
+            },
+            {
+                id: 24,
+                category: "Makeup & Skincare",
+                member: "Anggota 5 (Shelfia)",
+                name: "OMG OH MY GLAM Colorlast Lip Vinyl 2.5g — Transferproof Gloss (All Shades)",
+                price: 37000,
+                image: "images/produk24.png",
+                link: "https://s.shopee.co.id/7VHO3VfF4F",
+                ready: true,
+                desc: "Lip vinyl hasil akhir glossy transferproof dengan warna intens dan stain tahan lama.\n• Ukuran praktis 2.5 g\n• Nyaman dipakai tanpa rasa lengket\n• Cocok untuk tampilan bibir fresh seharian",
+                cta: "Cek shade dan promo lengkapnya di halaman Shopee."
+            },
+            {
+                id: 25,
+                category: "Makeup & Skincare",
+                member: "Anggota 5 (Shelfia)",
+                name: "Timephoria Eternal Lip Matte — Liptint Waterproof Lip Stain Transferproof 4ml",
+                price: 49000,
+                image: "images/produk25.png",
+                link: "https://s.shopee.co.id/1qd1KenH2F",
+                ready: true,
+                desc: "Lip matte & lip stain kemasan 4 ml dengan klaim tahan lama dan transferproof.\n• Formula nyaman untuk pemakaian harian\n• Hasil warna merata di bibir\n• Praktis masuk pouch makeup",
+                cta: "Cek pilihan shade dan harga resminya di Shopee."
+            },
+
+            // ANGGOTA 6 (RAFLY) — SLOT #26 - #29
+            {
+                id: 26,
+                category: "Fashion & Tas",
+                member: "Anggota 6 (Rafly)",
+                name: "HALFMOON Tas Selempang Kuliah & Jalan Anti Air (Bold & Basic Colors)",
+                price: 28900,
+                image: "images/produk26.png",
+                link: "https://s.shopee.co.id/AAI9bTom9u",
+                ready: true,
+                desc: "Tas selempang model halfmoon unisex berbahan anti air yang ringan dan praktis.\n• Tersedia banyak pilihan warna netral dan cerah\n• Tali bahu adjustable nyaman untuk kuliah maupun jalan santai\n• Material tahan percikan air",
+                cta: "Pilih warna favoritmu dan checkout di Shopee sekarang."
+            },
+            {
+                id: 27,
+                category: "Aksesoris & Snack",
+                member: "Anggota 6 (Rafly)",
+                name: "Kering Kentang Mustofa Pedas Daun Jeruk Original Kemasan Jar Besar L",
+                price: 35000,
+                image: "images/produk27.png",
+                link: "https://s.shopee.co.id/4VdmiPgxek",
+                ready: true,
+                desc: "Kering kentang mustofa renyah dengan aroma daun jeruk dalam kemasan jar besar.\n• Diproses oven sehingga kering renyah dan tahan lama\n• Cocok untuk lauk praktis maupun camilan harian\n• Kemasan jar higienis mudah disimpan",
+                cta: "Pesan kemasan jar besar favoritmu langsung di Shopee."
+            },
+            {
+                id: 28,
+                category: "Fashion & Tas",
+                member: "Anggota 6 (Rafly)",
+                name: "Titik - Sandal Slide Slip On Pria Casual Empuk Anti Slip (Outdoor Series)",
+                price: 48400,
+                image: "images/produk28.png",
+                link: "https://s.shopee.co.id/1BNRyeySM",
+                ready: true,
+                desc: "Sandal slide slip-on pria dengan bantalan empuk, bahan kuat, dan sol anti-slip.\n• Nyaman dipakai harian maupun santai di luar rumah\n• Sol bertekstur tidak licin\n• Desain kasual minimalis",
+                cta: "Pilih ukuranmu dan lanjutkan checkout via Shopee."
+            },
+            {
+                id: 29,
+                category: "Fashion & Tas",
+                member: "Anggota 6 (Rafly)",
+                name: "No Void Minds FORMLOCK Oversized T-Shirt | Core (Earth Tone Series)",
+                price: 71600,
+                image: "images/produk29.png",
+                link: "https://s.shopee.co.id/7VHOOMO9Jb",
+                ready: true,
+                desc: "Kaos oversized berpotongan tegas dengan bahan jatuh dan tidak mudah kusut.\n• Tersedia beragam pilihan warna netral dan earth tone\n• Siluet rapi nyaman untuk aktivitas harian\n• Cocok dipakai sendiri maupun sebagai outer layering",
+                cta: "Cek stok warna dan size lengkapnya di halaman Shopee."
+            }
+        ];
+
+        const picList = [
+            "Anggota 1 (Azril)",
+            "Anggota 2 (Naila)",
+            "Anggota 3 (Haikal)",
+            "Anggota 4 (Saskia)",
+            "Anggota 5 (Shelfia)",
+            "Anggota 6 (Rafly)"
+        ];
+
+        let currentCategory = "all";
+        let currentPic = "all";
+        let currentSort = "default";
+        let adminPicFilter = "all";
+
+        let stats = JSON.parse(localStorage.getItem("k6_editorial_stats")) || {
+            clicks: {},
+            transactions: []
+        };
+
+        let wishlist = JSON.parse(localStorage.getItem("k6_wishlist_ids")) || [];
+
+        function persistStats() {
+            localStorage.setItem("k6_editorial_stats", JSON.stringify(stats));
+        }
+
+        function persistWishlist() {
+            localStorage.setItem("k6_wishlist_ids", JSON.stringify(wishlist));
+            syncWishlistCounters();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast-notif");
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add("show");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2200);
+        }
+
+        function rupiah(val) {
+            return "Rp " + Number(val).toLocaleString("id-ID");
+        }
+
+        function formatCardPrice(item) {
+            if (!item.ready) return "Coming Soon";
+            if (item.price > 0) return rupiah(item.price);
+            return "Lihat di Shopee";
+        }
+
+        function syncWishlistCounters() {
+            const count = wishlist.length;
+            const navBadge = document.getElementById("nav-wish-count");
+            const tabWish = document.getElementById("tab-wishlist");
+            if (navBadge) navBadge.textContent = count;
+            if (tabWish) tabWish.textContent = `♥ Favorit (${count})`;
+        }
+
+        function syncCounters() {
+            const totalCount = products.length;
+            const readyCount = products.filter(p => p.ready).length;
+
+            const heroReadyEl = document.getElementById("hero-ready-count");
+            const heroTotalEl = document.getElementById("hero-total-count");
+            const heroBtnEl = document.getElementById("hero-ready-btn");
+            const tabAllEl = document.getElementById("tab-all");
+            const kpiActiveEl = document.getElementById("kpi-active");
+            const kpiTotalSubEl = document.getElementById("kpi-total-sub");
+
+            if (heroReadyEl) heroReadyEl.textContent = readyCount;
+            if (heroTotalEl) heroTotalEl.textContent = totalCount;
+            if (heroBtnEl) heroBtnEl.textContent = `Produk Ready (${readyCount})`;
+            if (tabAllEl) tabAllEl.textContent = `Semua (${totalCount})`;
+            if (kpiActiveEl) kpiActiveEl.textContent = readyCount;
+            if (kpiTotalSubEl) kpiTotalSubEl.textContent = `dari ${totalCount} produk katalog`;
+            syncWishlistCounters();
+        }
+
+        function toggleWishlist(id, event) {
+            if (event) event.stopPropagation();
+            const idx = wishlist.indexOf(id);
+            if (idx === -1) {
+                wishlist.push(id);
+                showToast("♥ Ditambahkan ke Favorit");
+            } else {
+                wishlist.splice(idx, 1);
+                showToast("Dihapus dari Favorit");
+            }
+            persistWishlist();
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const container = document.getElementById("grid-catalog");
+            const keyword = document.getElementById("search-input").value.toLowerCase().trim();
+            container.innerHTML = "";
+
+            let list = [...products];
+
+            if (currentCategory === "wishlist") {
+                list = list.filter(item => wishlist.includes(item.id));
+            } else if (currentCategory !== "all") {
+                list = list.filter(item => item.category === currentCategory);
+            }
+
+            if (currentPic !== "all") {
+                list = list.filter(item => item.member === currentPic);
+            }
+
+            if (keyword) {
+                list = list.filter(item =>
+                    item.name.toLowerCase().includes(keyword) ||
+                    item.category.toLowerCase().includes(keyword) ||
+                    item.member.toLowerCase().includes(keyword)
+                );
+            }
+
+            if (currentSort === "price-asc") {
+                list.sort((a, b) => a.price - b.price);
+            } else if (currentSort === "price-desc") {
+                list.sort((a, b) => b.price - a.price);
+            } else if (currentSort === "popular") {
+                list.sort((a, b) => (stats.clicks[b.id] || 0) - (stats.clicks[a.id] || 0));
+            }
+
+            document.getElementById("slot-summary").textContent = `${list.length} / ${products.length} Item`;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <strong style="font-size: 16px; color: var(--brand-deep); display: block; margin-bottom: 6px;">Belum ada produk yang cocok</strong>
+                        <p style="font-size: 13px; margin-bottom: 14px;">Coba ubah kata kunci pencarian atau pilih kategori lainnya.</p>
+                        <button class="btn-secondary-hero" onclick="resetAllFilters()">Tampilkan Semua Produk</button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(item => {
+                const card = document.createElement("article");
+                card.className = "product-card";
+                card.onclick = () => openDetail(item);
+
+                const priceLabel = formatCardPrice(item);
+                const isMutedPrice = !item.ready || item.price <= 0;
+                const isLiked = wishlist.includes(item.id);
+                const shortPic = item.member.replace(/Anggota \d+ \((.+)\)/, "PIC: $1");
+
+                card.innerHTML = `
+                    <div class="thumb-box">
+                        <span class="cat-tag">${item.category}</span>
+                        <button class="wish-card-btn ${isLiked ? "liked" : ""}" onclick="toggleWishlist(${item.id}, event)" title="Simpan ke Favorit">${isLiked ? "♥" : "♡"}</button>
+                        <img src="${item.image}" alt="${item.name}">
+                        <span class="pic-sub-badge">${shortPic}</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-bottom">
+                            <span class="card-price ${isMutedPrice ? "muted" : ""}">${priceLabel}</span>
+                            <span class="arrow-chip">↗</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function applyCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll(".filter-pills .pill-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            renderGrid();
+        }
+
+        function applyPic(pic, btn) {
+            currentPic = pic;
+            document.querySelectorAll(".pic-filter-row .pic-chip-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            renderGrid();
+        }
+
+        function handleSort() {
+            currentSort = document.getElementById("sort-select").value;
+            renderGrid();
+        }
+
+        function quickCategoryFilter(catName) {
+            switchView("store");
+            const pills = document.querySelectorAll(".filter-pills .pill-btn");
+            let matchedBtn = null;
+            pills.forEach(btn => {
+                if (btn.textContent.includes(catName)) matchedBtn = btn;
+            });
+            applyCategory(catName, matchedBtn);
+            document.getElementById("etalase").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function openWishlistFilter(event) {
+            if (event) event.preventDefault();
+            switchView("store");
+            const wishBtn = document.getElementById("tab-wishlist");
+            applyCategory("wishlist", wishBtn);
+            document.getElementById("etalase").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function resetAllFilters() {
+            document.getElementById("search-input").value = "";
+            document.getElementById("sort-select").value = "default";
+            currentSort = "default";
+            currentCategory = "all";
+            currentPic = "all";
+
+            document.querySelectorAll(".filter-pills .pill-btn").forEach(b => b.classList.remove("active"));
+            const tabAll = document.getElementById("tab-all");
+            if (tabAll) tabAll.classList.add("active");
+
+            document.querySelectorAll(".pic-filter-row .pic-chip-btn").forEach((b, idx) => {
+                b.classList.toggle("active", idx === 0);
+            });
+
+            renderGrid();
+            document.getElementById("etalase").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function handleSearch() {
+            renderGrid();
+        }
+
+        function updateModalWishButton(item) {
+            const wishBtn = document.getElementById("m-wish-btn");
+            const isLiked = wishlist.includes(item.id);
+            wishBtn.textContent = isLiked ? "♥ Tersimpan di Favorit" : "♡ Simpan Favorit";
+            wishBtn.classList.toggle("liked", isLiked);
+        }
+
+        function shareProduct(item) {
+            const shareText = `Cek produk ini di checkout.in:\n${item.name} (${rupiah(item.price)})\nCheckout Shopee: ${item.link}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: item.name,
+                    text: shareText,
+                    url: item.link
+                }).catch(() => { });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showToast("✓ Detail & link produk disalin!");
+                }).catch(() => {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
+                });
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
+            }
+        }
+
+        function openDetail(item) {
+            document.getElementById("m-photo").innerHTML = `<img src="${item.image}" alt="${item.name}">`;
+            document.getElementById("m-cat").textContent = item.category;
+            document.getElementById("m-pic").textContent = item.member;
+            document.getElementById("m-title").textContent = item.name;
+            document.getElementById("m-price").textContent = item.price > 0 ? rupiah(item.price) : "Cek Harga di Shopee";
+            document.getElementById("m-desc").textContent = item.desc;
+            document.getElementById("m-cta").textContent = item.cta;
+
+            const btn = document.getElementById("m-btn");
+            btn.style.display = "block";
+            btn.onclick = () => goShopee(item);
+
+            updateModalWishButton(item);
+            document.getElementById("m-wish-btn").onclick = () => {
+                toggleWishlist(item.id);
+                updateModalWishButton(item);
+            };
+
+            document.getElementById("m-share-btn").onclick = () => shareProduct(item);
+
+            document.getElementById("detail-modal").classList.add("open");
+        }
+
+        function goShopee(item) {
+            stats.clicks[item.id] = (stats.clicks[item.id] || 0) + 1;
+            persistStats();
+            refreshAdmin();
+            window.open(item.link, "_blank");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        function openAdminGate() {
+            if (sessionStorage.getItem("k6_admin_ok") === "1") {
+                switchView("admin");
+            } else {
+                document.getElementById("login-modal").classList.add("open");
+            }
+        }
+
+        function checkLogin() {
+            const val = document.getElementById("pass-field").value;
+            if (val === "kelompok6") {
+                sessionStorage.setItem("k6_admin_ok", "1");
+                document.getElementById("pass-field").value = "";
+                closeModal("login-modal");
+                switchView("admin");
+            } else {
+                alert("Password salah. Gunakan: kelompok6");
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem("k6_admin_ok");
+            switchView("store");
+        }
+
+        function switchView(target) {
+            const isAdmin = target === "admin";
+            document.getElementById("store-view").style.display = isAdmin ? "none" : "block";
+            document.getElementById("admin-workspace").style.display = isAdmin ? "block" : "none";
+            if (isAdmin) refreshAdmin();
+            window.scrollTo(0, 0);
+        }
+
+        function toggleAdminPicFilter(picName) {
+            adminPicFilter = adminPicFilter === picName ? "all" : picName;
+            refreshAdmin();
+        }
+
+        function refreshAdmin() {
+            const readyList = products.filter(p => p.ready);
+            syncCounters();
+
+            const totalClicks = Object.values(stats.clicks).reduce((acc, n) => acc + n, 0);
+            document.getElementById("kpi-clicks").textContent = totalClicks;
+
+            const totalOmzet = stats.transactions.reduce((acc, t) => acc + t.subtotal, 0);
+            document.getElementById("kpi-tx").textContent = stats.transactions.length;
+            document.getElementById("kpi-omzet").textContent = rupiah(totalOmzet);
+
+            // Rekap per PIC
+            const picGrid = document.getElementById("pic-summary-grid");
+            picGrid.innerHTML = "";
+            picList.forEach(pic => {
+                const picProds = readyList.filter(p => p.member === pic);
+                const picClicks = picProds.reduce((sum, p) => sum + (stats.clicks[p.id] || 0), 0);
+                const picSold = stats.transactions
+                    .filter(t => {
+                        const found = products.find(p => p.id === t.productId);
+                        return found && found.member === pic;
+                    })
+                    .reduce((sum, t) => sum + t.qty, 0);
+                const picOmzet = stats.transactions
+                    .filter(t => {
+                        const found = products.find(p => p.id === t.productId);
+                        return found && found.member === pic;
+                    })
+                    .reduce((sum, t) => sum + t.subtotal, 0);
+
+                const shortName = pic.replace(/Anggota \d+ \((.+)\)/, "$1");
+                const isSelected = adminPicFilter === pic;
+
+                picGrid.innerHTML += `
+                    <div class="pic-stat-card ${isSelected ? "active" : ""}" onclick="toggleAdminPicFilter('${pic}')" title="Klik untuk filter tabel berdasarkan ${shortName}">
+                        <div class="pic-stat-name">${shortName}${isSelected ? " • Filter Aktif" : ""}</div>
+                        <div class="pic-stat-line"><span>Klik Shopee</span><strong>${picClicks}</strong></div>
+                        <div class="pic-stat-line"><span>Terjual</span><strong>${picSold} pcs</strong></div>
+                        <div class="pic-stat-omzet">${rupiah(picOmzet)}</div>
+                    </div>
+                `;
+            });
+
+            // Tabel performa produk
+            const perfQueryEl = document.getElementById("admin-perf-search");
+            const perfSortEl = document.getElementById("admin-perf-sort");
+            const perfQuery = perfQueryEl ? perfQueryEl.value.toLowerCase().trim() : "";
+            const perfSort = perfSortEl ? perfSortEl.value : "clicks-desc";
+
+            let perfRows = readyList.map(p => {
+                const c = stats.clicks[p.id] || 0;
+                const sold = stats.transactions
+                    .filter(t => t.productId === p.id)
+                    .reduce((sum, t) => sum + t.qty, 0);
+                return { prod: p, clicks: c, sold: sold };
+            });
+
+            if (adminPicFilter !== "all") {
+                perfRows = perfRows.filter(r => r.prod.member === adminPicFilter);
+            }
+
+            if (perfQuery) {
+                perfRows = perfRows.filter(r =>
+                    r.prod.name.toLowerCase().includes(perfQuery) ||
+                    r.prod.member.toLowerCase().includes(perfQuery)
+                );
+            }
+
+            if (perfSort === "clicks-desc") {
+                perfRows.sort((a, b) => b.clicks - a.clicks || a.prod.id - b.prod.id);
+            } else if (perfSort === "sold-desc") {
+                perfRows.sort((a, b) => b.sold - a.sold || a.prod.id - b.prod.id);
+            }
+
+            const perfBody = document.getElementById("perf-tbody");
+            perfBody.innerHTML = "";
+            if (perfRows.length === 0) {
+                perfBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Tidak ada produk yang sesuai filter.</td></tr>`;
+            } else {
+                perfRows.forEach(r => {
+                    perfBody.innerHTML += `
+                        <tr>
+                            <td>${r.prod.name}</td>
+                            <td>${r.prod.member}</td>
+                            <td><strong>${r.clicks}</strong></td>
+                            <td>${r.sold} pcs</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Dropdown transaksi
+            const sel = document.getElementById("select-prod");
+            const prevSelected = sel.value;
+            sel.innerHTML = "";
+            readyList.forEach(p => {
+                const priceLabel = p.price > 0 ? rupiah(p.price) : "Harga belum diisi";
+                sel.innerHTML += `<option value="${p.id}">${p.name} (${priceLabel})</option>`;
+            });
+            if (prevSelected) sel.value = prevSelected;
+
+            // Tabel riwayat transaksi
+            const txBody = document.getElementById("tx-tbody");
+            if (stats.transactions.length === 0) {
+                txBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada transaksi tercatat.</td></tr>`;
+            } else {
+                txBody.innerHTML = "";
+                for (let idx = stats.transactions.length - 1; idx >= 0; idx--) {
+                    const t = stats.transactions[idx];
+                    const timeText = t.dateLabel ? `${t.dateLabel} ${t.time}` : t.time;
+                    const noteHtml = t.note ? `<span class="tx-note-sub">Catatan: ${t.note}</span>` : "";
+                    txBody.innerHTML += `
+                        <tr>
+                            <td style="white-space:nowrap;">${timeText}</td>
+                            <td>${t.name} <strong>(×${t.qty})</strong>${noteHtml}</td>
+                            <td style="font-weight:700; color:var(--brand-cobalt); white-space:nowrap;">${rupiah(t.subtotal)}</td>
+                            <td><button class="btn-soft" onclick="deleteTransaction(${idx})">Hapus</button></td>
+                        </tr>
+                    `;
+                }
+            }
+        }
+
+        function addTransaction() {
+            const prodId = parseInt(document.getElementById("select-prod").value, 10);
+            const qty = parseInt(document.getElementById("input-qty").value, 10);
+            const noteInput = document.getElementById("input-note");
+            const noteVal = noteInput ? noteInput.value.trim() : "";
+
+            if (!qty || qty < 1) return;
+
+            const prod = products.find(p => p.id === prodId);
+            const now = new Date();
+            const dateLabel = now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" });
+            const jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+            stats.transactions.push({
+                productId: prod.id,
+                name: prod.name,
+                qty: qty,
+                subtotal: prod.price * qty,
+                time: jam,
+                dateLabel: dateLabel,
+                note: noteVal
+            });
+
+            if (noteInput) noteInput.value = "";
+            document.getElementById("input-qty").value = 1;
+
+            persistStats();
+            refreshAdmin();
+            showToast("✓ Transaksi berhasil dicatat");
+        }
+
+        function deleteTransaction(index) {
+            stats.transactions.splice(index, 1);
+            persistStats();
+            refreshAdmin();
+        }
+
+        function resetTransactions() {
+            if (stats.transactions.length === 0) return;
+            if (confirm("Hapus semua riwayat pembelian dan reset total omzet menjadi Rp 0?")) {
+                stats.transactions = [];
+                persistStats();
+                refreshAdmin();
+            }
+        }
+
+        function resetClicks() {
+            if (confirm("Reset semua jumlah klik produk menjadi 0?")) {
+                stats.clicks = {};
+                persistStats();
+                refreshAdmin();
+            }
+        }
+
+        function copyReportSummary() {
+            const totalClicks = Object.values(stats.clicks).reduce((acc, n) => acc + n, 0);
+            const totalOmzet = stats.transactions.reduce((acc, t) => acc + t.subtotal, 0);
+            const totalQty = stats.transactions.reduce((acc, t) => acc + t.qty, 0);
+
+            const perPicLines = picList.map(pic => {
+                const shortName = pic.replace(/Anggota \d+ \((.+)\)/, "$1");
+                const picProds = products.filter(p => p.member === pic);
+                const c = picProds.reduce((s, p) => s + (stats.clicks[p.id] || 0), 0);
+                const sold = stats.transactions
+                    .filter(t => {
+                        const found = products.find(p => p.id === t.productId);
+                        return found && found.member === pic;
+                    })
+                    .reduce((s, t) => s + t.qty, 0);
+                const omzet = stats.transactions
+                    .filter(t => {
+                        const found = products.find(p => p.id === t.productId);
+                        return found && found.member === pic;
+                    })
+                    .reduce((s, t) => s + t.subtotal, 0);
+                return `- ${shortName}: ${c} klik | ${sold} pcs | ${rupiah(omzet)}`;
+            }).join("\n");
+
+            const summary = [
+                "REKAP PERFORMA TOKO — checkout.in",
+                `Total Klik Shopee: ${totalClicks}`,
+                `Total Order: ${stats.transactions.length} (${totalQty} pcs)`,
+                `Total Omzet: ${rupiah(totalOmzet)}`,
+                "",
+                "Rincian per PIC:",
+                perPicLines
+            ].join("\n");
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summary).then(() => {
+                    showToast("✓ Ringkasan laporan disalin ke clipboard!");
+                }).catch(() => {
+                    alert(summary);
+                });
+            } else {
+                alert(summary);
+            }
+        }
+
+        function exportAdminCsv() {
+            const rows = [
+                ["ID Produk", "Nama Produk", "Kategori", "PIC", "Harga Satuan", "Klik Shopee", "Pcs Terjual", "Omzet Produk"]
+            ];
+
+            products.forEach(p => {
+                const clicks = stats.clicks[p.id] || 0;
+                const sold = stats.transactions
+                    .filter(t => t.productId === p.id)
+                    .reduce((s, t) => s + t.qty, 0);
+                const omzet = sold * p.price;
+
+                rows.push([
+                    p.id,
+                    `"${p.name.replace(/"/g, '""')}"`,
+                    `"${p.category}"`,
+                    `"${p.member}"`,
+                    p.price,
+                    clicks,
+                    sold,
+                    omzet
+                ]);
+            });
+
+            const csvContent = rows.map(r => r.join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "rekap-checkout-in.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("✓ File CSV berhasil diunduh");
+        }
+
+        syncCounters();
+        renderGrid();
+    </script>
+</body>
+
+</html>
